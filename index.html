@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#21142f">
+  <meta name="description" content="Командная игра в слова по рекламе, маркетингу и дизайну для студентов.">
+  <title>Слово в дело! — игра по рекламе и дизайну</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./words.js" defer></script>
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="page-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">С!</span>
+        <span>Слово в дело!</span>
+      </div>
+      <nav class="header-actions" aria-label="Справка">
+        <button type="button" class="quiet" id="open-dictionary">Словарь</button>
+        <button type="button" class="quiet" id="open-rules">Как играть?</button>
+      </nav>
+    </header>
+
+    <main>
+      <div id="setup-screen">
+        <section class="hero" aria-labelledby="main-title">
+          <div>
+            <p class="eyebrow hero-eyebrow"><span aria-hidden="true"></span> Реклама · Маркетинг · Дизайн</p>
+            <h1 id="main-title">Слово<br><em>в дело!</em></h1>
+            <p class="hero-copy">Объясняйте профессиональные термины своими словами. Успейте отгадать больше, чем соперники.</p>
+          </div>
+          <div class="deck-art" aria-hidden="true">
+            <div class="art-card art-pink"></div>
+            <div class="art-card art-purple"></div>
+            <div class="art-card art-front"><span>+</span><b>СЛОВО</b><span>+</span></div>
+          </div>
+        </section>
+
+        <section class="setup panel" aria-labelledby="setup-title">
+          <div class="section-head">
+            <h2 id="setup-title">Настройте игру</h2>
+            <span class="deck-count" id="deck-count"></span>
+          </div>
+          <form id="setup-form">
+            <div class="setup-grid">
+              <fieldset>
+                <legend>Команды</legend>
+                <div class="teams-input" id="team-inputs"></div>
+                <button type="button" class="text-action" id="add-team"><span aria-hidden="true">+</span> Добавить команду</button>
+              </fieldset>
+              <div class="setup-group">
+                <fieldset>
+                  <legend>Время на раунд</legend>
+                  <div class="choices">
+                    <label class="choice"><input type="radio" name="seconds" value="45"><span>45 сек</span></label>
+                    <label class="choice"><input type="radio" name="seconds" value="60" checked><span>60 сек</span></label>
+                    <label class="choice"><input type="radio" name="seconds" value="90"><span>90 сек</span></label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>Раундов на команду</legend>
+                  <div class="choices">
+                    <label class="choice"><input type="radio" name="rounds" value="2"><span>2</span></label>
+                    <label class="choice"><input type="radio" name="rounds" value="3" checked><span>3</span></label>
+                    <label class="choice"><input type="radio" name="rounds" value="5"><span>5</span></label>
+                  </div>
+                </fieldset>
+              </div>
+              <fieldset>
+                <legend>Темы</legend>
+                <div class="choices" id="topic-inputs"></div>
+              </fieldset>
+              <fieldset>
+                <legend>Уровень</legend>
+                <div class="choices">
+                  <label class="choice"><input type="radio" name="level" value="base" checked><span>Базовый</span></label>
+                  <label class="choice"><input type="radio" name="level" value="advanced"><span>Продвинутый</span></label>
+                  <label class="choice"><input type="radio" name="level" value="all"><span>Все слова</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <div class="setup-footer">
+              <p>2–4 команды, один телефон или ноутбук</p>
+              <button type="submit" class="button primary" id="start-game">Начать игру</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <section id="game-screen" aria-label="Игровое поле" hidden>
+        <div class="game-top">
+          <p class="eyebrow" id="round-label"></p>
+          <button type="button" class="quiet" id="open-reset">Настройки игры</button>
+        </div>
+        <div class="scoreboard" id="scoreboard" aria-label="Счёт команд"></div>
+
+        <section id="ready-panel" class="panel game-panel" hidden>
+          <div class="game-content">
+            <p class="eyebrow">Объясняет команда</p>
+            <h2 class="scene-title" id="ready-team" tabindex="-1"></h2>
+            <p>Передайте устройство тому, кто будет объяснять. Остальные игроки угадывают вслух.</p>
+            <button class="button primary" type="button" id="start-round"></button>
+          </div>
+        </section>
+
+        <section id="play-panel" class="panel game-panel play-panel" hidden aria-label="Раунд идёт" tabindex="-1">
+          <div class="round-meta">
+            <span class="word-topic" id="word-topic"></span>
+            <span class="clock" id="timer" role="timer"></span>
+          </div>
+          <div class="timer-track" aria-hidden="true"><div id="timer-progress"></div></div>
+          <div class="word-face">
+            <h2 id="current-word" aria-live="polite"></h2>
+          </div>
+          <div class="play-actions">
+            <button type="button" class="button secondary" id="skip">Пропуск <span>0</span></button>
+            <button type="button" class="button primary" id="correct">Угадали <span>+1</span></button>
+          </div>
+          <div class="play-footer">
+            <p id="round-score">Угадано 0</p>
+            <button type="button" class="text-action end-round" id="end-round">Завершить раунд</button>
+          </div>
+        </section>
+
+        <section id="review-panel" class="panel game-panel" hidden>
+          <div class="section-head review-heading">
+            <h2 id="review-title" tabindex="-1">Итоги раунда</h2>
+            <span id="review-score" class="deck-count"></span>
+          </div>
+          <p id="review-note">Откройте карточку, чтобы посмотреть значение. Если отметили слово случайно, исправьте результат.</p>
+          <div class="review-list" id="review-list"></div>
+          <div class="review-footer">
+            <button type="button" class="button primary" id="next-round"></button>
+          </div>
+        </section>
+
+        <section id="final-panel" class="panel game-panel" hidden>
+          <div class="game-content">
+            <p class="eyebrow" id="winner-label"></p>
+            <h2 class="scene-title" id="winner-title" tabindex="-1"></h2>
+            <button type="button" class="button primary" id="new-game">Сыграть ещё</button>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="rules-dialog" aria-labelledby="rules-title">
+    <div class="dialog-inner">
+      <div class="section-head"><h2 id="rules-title">Как играть</h2><button type="button" class="icon-button" data-close aria-label="Закрыть">×</button></div>
+      <ol class="rules">
+        <li>Разделитесь на команды. Каждый раунд один игрок объясняет карточки, а его команда угадывает. Меняйте объясняющего в следующих раундах.</li>
+        <li>Объясняйте через признаки, примеры и ситуации. Нельзя называть части слова, однокоренные слова, перевод, первые буквы и подсказывать жестами.</li>
+        <li>Если команда угадала, нажмите «Угадали» и получите 1 балл. Сложную карточку можно пропустить без штрафа.</li>
+        <li>После раунда можно прочитать значения и поправить счёт. Побеждает команда, набравшая больше баллов.</li>
+      </ol>
+    </div>
+  </dialog>
+
+  <dialog id="dictionary-dialog" aria-labelledby="dictionary-title">
+    <div class="dialog-inner dictionary">
+      <div class="section-head"><h2 id="dictionary-title">Словарь</h2><button type="button" class="icon-button" data-close aria-label="Закрыть">×</button></div>
+      <label for="dictionary-search">Поиск по терминам</label>
+      <input type="search" id="dictionary-search" placeholder="Например, мудборд">
+      <p class="dictionary-count" id="dictionary-count"></p>
+      <dl id="dictionary-list"></dl>
+    </div>
+  </dialog>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <div class="dialog-inner">
+      <div class="section-head"><h2 id="reset-title">Вернуться к настройкам?</h2><button type="button" class="icon-button" data-close aria-label="Закрыть">×</button></div>
+      <p>Счёт текущей игры сбросится.</p>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close>Продолжить игру</button><button type="button" class="button primary" id="confirm-reset">Сбросить счёт</button></div>
+    </div>
+  </dialog>
+</body>
+</html>
