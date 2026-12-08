@@ -372,6 +372,23 @@
     });
   }
 
+  // Retire removed cards without changing the IDs of surviving cards.
+  if (game) {
+    game.pool = game.pool.filter(id => wordById.has(id));
+    game.queue = game.queue.filter(id => wordById.has(id));
+    game.entries = game.entries.filter(entry => wordById.has(entry.id));
+    if (!game.pool.length) {
+      game = null;
+    } else if (game.phase === 'play' && !wordById.has(game.current)) {
+      game.current = drawWord();
+      if (!game.current) {
+        game.deadline = null;
+        game.phase = 'review';
+      }
+    }
+    save();
+  }
+
   configureSetup();
   setup.addEventListener('input', () => {
     readSettings();
